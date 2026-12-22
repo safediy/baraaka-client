@@ -2,7 +2,7 @@ import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
 // import { ElMessage } from 'element-plus'
 import { get, isEmpty, merge, trim } from 'lodash-es'
 import { getToken, getTokenLocal } from './cache/cookies'
-import { generateHmacHash, parseInitDataTelegram } from './helpers'
+import { parseInitDataTelegram } from './helpers'
 import { ENV } from '@/config/env'
 
 function createService() {
@@ -83,16 +83,12 @@ function createRequest(service: AxiosInstance) {
     }
 
     // Process Telegram data
-    const timestamp = Math.floor(Date.now() / 1000)
     const telegramUser = parseInitDataTelegram(webApp.initData)
-    const apiSecret = import.meta.env.VITE_TELEGRAM_API_SECRET
     const headers = telegramUser
       ? {
         source: 'TELEGRAM',
-        // bot_type: import.meta.env.VITE_BOT_TYPE,
-        'x-chat-id': telegramUser?.id,
-        'x-timestamp': timestamp,
-        'x-apikey': generateHmacHash(`${telegramUser?.id}:${timestamp}`, apiSecret),
+        // Telegram o'zi imzolagan; server bot tokeni bilan tekshiradi, shuning uchun bu yerda sir yo'q
+        'x-telegram-init-data': webApp.initData,
         'Content-Type': 'application/json'
       }
       : {
